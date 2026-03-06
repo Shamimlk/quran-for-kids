@@ -1,0 +1,62 @@
+# Malik Innovations - AI Quran Learning Platform - TODO
+
+## Core Infrastructure
+- [x] Project initialization with database, server, and user authentication
+- [x] Database schema for Surahs, Ayahs, word meanings, user progress, and gamification
+- [ ] Quran data seeding (Surah Al-Fatihah with translations and word meanings)
+- [x] LLM integration for AI-powered feedback and recitation evaluation
+
+## Pages & Navigation
+- [x] Homepage with hero section, features overview, and trial CTA
+- [x] Trial page for anonymous learning experience
+- [ ] Surah learning interface with word-by-word display
+- [x] User dashboard showing progress and achievements
+- [x] Progress tracking page with visual charts
+- [x] Contact page with email form
+- [x] Global navigation and layout structure
+
+## Learning Features
+- [x] Word meaning learning (Level 1) with Arabic text, transliteration, meanings
+- [x] Ayah comprehension questions (Level 2)
+- [x] Reflection/summary writing (Level 3)
+- [x] AI evaluation of student responses with scoring and feedback
+
+## Gamification System
+- [x] Points/XP system for correct answers
+- [x] Badge system (Word Master, Ayah Thinker, Reflection Writer, etc.)
+- [ ] Learning streaks and daily challenges
+- [ ] Leaderboard or achievement tracking
+- [x] Level progression system
+
+## Audio & Pronunciation
+- [ ] Audio playback for Arabic word pronunciation
+- [ ] Voice recording for recitation practice
+- [ ] AI-powered recitation evaluation and feedback
+
+## UI/UX & Responsiveness
+- [x] Kid-friendly color scheme and design system
+- [x] Arabic font support (Google Fonts)
+- [x] Responsive mobile/tablet/desktop layout
+- [x] Smooth animations and transitions
+- [x] Large, easy-to-tap buttons for kids
+- [x] Loading states and error handling
+
+## Authentication & User Management
+- [x] User signup/login with Manus OAuth
+- [x] User profile and account management
+- [x] Progress persistence and data storage
+- [x] Trial mode without authentication
+
+## Contact & Communication
+- [x] Contact form with validation
+- [x] Email notification to owner (Ehtesham.london@gmail.com)
+- [x] Contact form submission handling
+
+## Deployment & Testing
+- [x] Vitest unit tests for critical features
+- [ ] Browser testing and cross-device validation
+- [ ] Final checkpoint and deployment setup
+- [ ] Live URL provisioning
+
+## Completed
+- [x] Project scaffold with React, Express, Tailwind, tRPC, and database
