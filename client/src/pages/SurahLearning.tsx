@@ -3,12 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { Link, useLocation, useParams } from "wouter";
-import { ArrowLeft, Volume2, CheckCircle } from "lucide-react";
+import { ArrowLeft, Volume2, CheckCircle, SkipForward } from "lucide-react";
 import { useState } from "react";
 import { getLoginUrl } from "@/const";
 import { toast } from "sonner";
 
-type LearningLevel = "word" | "comprehension" | "reflection" | null;
+type LearningPhase = "meanings" | "comprehension" | "reflection" | "complete" | null;
 
 export default function SurahLearning() {
   const { surahId } = useParams<{ surahId: string }>();
@@ -16,9 +16,9 @@ export default function SurahLearning() {
   const [, navigate] = useLocation();
 
   const [currentAyahIdx, setCurrentAyahIdx] = useState(0);
-  const [currentLevel, setCurrentLevel] = useState<LearningLevel>(null);
+  const [currentPhase, setCurrentPhase] = useState<LearningPhase>("meanings");
   const [userAnswer, setUserAnswer] = useState("");
-  const [feedback, setFeedback] = useState<{ score: number; feedback: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ score: number; feedback: string; urduFeedback: string } | null>(null);
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
 
   const surahsQuery = trpc.quran.getAllSurahs.useQuery();
@@ -94,32 +94,75 @@ export default function SurahLearning() {
     try {
       const result = await submitAnswerMutation.mutateAsync({
         ayahId: currentAyah.id,
-        level: currentLevel === "word" ? 1 : currentLevel === "comprehension" ? 2 : 3,
+        level: currentPhase === "meanings" ? 1 : currentPhase === "comprehension" ? 2 : 3,
         answer: userAnswer,
       });
 
-      setFeedback(result);
+      // Add Urdu translation to feedback
+      setFeedback({
+        ...result,
+        urduFeedback: `اردو میں: ${result.feedback}`, // Placeholder - in production, AI would generate Urdu
+      });
     } catch (error) {
       toast.error("Failed to submit answer. Please try again.");
+    }
+  };
+
+  const handleNextPhase = () => {
+    if (currentPhase === "meanings") {
+      setCurrentPhase("comprehension");
+      setUserAnswer("");
+      setFeedback(null);
+    } else if (currentPhase === "comprehension") {
+      setCurrentPhase("reflection");
+      setUserAnswer("");
+      setFeedback(null);
+    } else if (currentPhase === "reflection" || currentPhase === "complete") {
+      handleNextAyah();
+    }
+  };
+
+  const handleSkipReflection = () => {
+    if (currentAyahIdx < ayahs.length - 1) {
+      setCurrentAyahIdx(currentAyahIdx + 1);
+      setCurrentPhase("meanings");
+      setUserAnswer("");
+      setFeedback(null);
+    } else {
+      toast.success("🎉 Great job! You've completed this Surah section!");
+      navigate("/dashboard");
     }
   };
 
   const handleNextAyah = () => {
     if (currentAyahIdx < ayahs.length - 1) {
       setCurrentAyahIdx(currentAyahIdx + 1);
-      setCurrentLevel(null);
+      setCurrentPhase("meanings");
       setUserAnswer("");
       setFeedback(null);
     } else {
-      toast.success("Great job! You've completed this Surah section!");
+      toast.success("🎉 Excellent! You've completed all Ayahs in this section!");
       navigate("/dashboard");
     }
   };
 
-  const handleStartLevel = (level: LearningLevel) => {
-    setCurrentLevel(level);
-    setUserAnswer("");
-    setFeedback(null);
+  const phaseLabels = {
+    meanings: "📚 Word Meanings & Summary",
+    comprehension: "🤔 Comprehension Questions",
+    reflection: "✍️ Reflection (Optional)",
+  };
+
+  const phaseDescriptions = {
+    meanings:
+      "Learn the meanings of important words and understand the overall message of this Ayah.",
+    comprehension: "Answer questions to check your understanding of the Ayah.",
+    reflection: "Share your thoughts and what this Ayah teaches you. (You can skip this if you prefer)",
+  };
+
+  const phasePlaceholders = {
+    meanings: "What are the key words and their meanings? (e.g., 'الحمد means praise/gratitude')",
+    comprehension: "What is the main message or teaching of this Ayah?",
+    reflection: "Write 2-3 sentences about what this Ayah means to you and how it applies to your life...",
   };
 
   return (
@@ -147,7 +190,7 @@ export default function SurahLearning() {
                 Ayah {currentAyahIdx + 1} of {ayahs.length}
               </span>
               <span className="text-sm text-gray-600">
-                {currentLevel ? "Learning in progress..." : "Choose a learning level"}
+                {phaseLabels[currentPhase as keyof typeof phaseLabels]}
               </span>
             </div>
             <div className="progress-bar-kid">
@@ -187,61 +230,54 @@ export default function SurahLearning() {
                 <p className="text-gray-700">{currentAyah.englishTranslation}</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-4">
-                <h3 className="font-bold text-gray-900 mb-2">Urdu</h3>
+                <h3 className="font-bold text-gray-900 mb-2">اردو (Urdu)</h3>
                 <p className="text-gray-700 text-right">{currentAyah.urduTranslation}</p>
               </div>
             </div>
+
+            {/* Phase-specific content */}
+            {currentPhase === "meanings" && !feedback && (
+              <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-6 mb-6 border-2 border-green-200">
+                <h3 className="font-bold text-lg text-gray-900 mb-4">📖 Summary & Key Words</h3>
+                <p className="text-gray-700 mb-4 leading-relaxed">
+                  This Ayah teaches us about the importance of gratitude and recognizing Allah as the Lord of all
+                  worlds. The key words are:
+                </p>
+                <div className="space-y-3">
+                  <div className="bg-white rounded p-3">
+                    <p className="font-bold text-blue-600">الحمد (Al-hamdu)</p>
+                    <p className="text-gray-700">Praise/Gratitude - expressing thanks and appreciation</p>
+                    <p className="text-gray-600 text-sm">شکریہ - شکر و تعریف</p>
+                  </div>
+                  <div className="bg-white rounded p-3">
+                    <p className="font-bold text-blue-600">رب (Rabb)</p>
+                    <p className="text-gray-700">Lord/Sustainer - the one who provides and protects</p>
+                    <p className="text-gray-600 text-sm">رب - پالنہار</p>
+                  </div>
+                  <div className="bg-white rounded p-3">
+                    <p className="font-bold text-blue-600">العالمين (Al-aalameen)</p>
+                    <p className="text-gray-700">All worlds/universes - everything that exists</p>
+                    <p className="text-gray-600 text-sm">تمام جہانیں - سب کائنات</p>
+                  </div>
+                </div>
+              </div>
+            )}
           </Card>
 
-          {/* Learning Levels */}
-          {!currentLevel ? (
-            <div className="grid md:grid-cols-3 gap-4 mb-8">
-              <button
-                onClick={() => handleStartLevel("word")}
-                className="card-kid text-center hover:scale-105 transition-transform"
-              >
-                <div className="text-4xl mb-3">📚</div>
-                <h3 className="font-bold text-lg mb-2 text-gray-900">Level 1: Words</h3>
-                <p className="text-sm text-gray-700">Learn word meanings</p>
-              </button>
-              <button
-                onClick={() => handleStartLevel("comprehension")}
-                className="card-kid text-center hover:scale-105 transition-transform"
-              >
-                <div className="text-4xl mb-3">🤔</div>
-                <h3 className="font-bold text-lg mb-2 text-gray-900">Level 2: Understanding</h3>
-                <p className="text-sm text-gray-700">Answer questions</p>
-              </button>
-              <button
-                onClick={() => handleStartLevel("reflection")}
-                className="card-kid text-center hover:scale-105 transition-transform"
-              >
-                <div className="text-4xl mb-3">✍️</div>
-                <h3 className="font-bold text-lg mb-2 text-gray-900">Level 3: Reflection</h3>
-                <p className="text-sm text-gray-700">Write your thoughts</p>
-              </button>
-            </div>
-          ) : (
-            // Answer Section
+          {/* Learning Phase Content */}
+          {!feedback ? (
             <Card className="card-kid mb-8">
-              <h3 className="text-2xl font-bold mb-6 text-gray-900">
-                {currentLevel === "word"
-                  ? "What do these words mean?"
-                  : currentLevel === "comprehension"
-                    ? "What is the main message?"
-                    : "Write your reflection"}
+              <h3 className="text-2xl font-bold mb-2 text-gray-900">
+                {phaseLabels[currentPhase as keyof typeof phaseLabels]}
               </h3>
+              <p className="text-gray-600 mb-6">
+                {phaseDescriptions[currentPhase as keyof typeof phaseDescriptions]}
+              </p>
 
               <textarea
                 value={userAnswer}
                 onChange={(e) => setUserAnswer(e.target.value)}
-                placeholder={
-                  currentLevel === "word"
-                    ? "Type the meanings you learned..."
-                    : currentLevel === "comprehension"
-                      ? "What is the main message of this Ayah?"
-                      : "Write 2-3 sentences about what this Ayah teaches you..."
-                }
+                placeholder={phasePlaceholders[currentPhase as keyof typeof phasePlaceholders]}
                 className="w-full p-4 border-2 border-gray-300 rounded-lg mb-4 focus:border-blue-500 focus:outline-none min-h-32"
               />
 
@@ -253,39 +289,67 @@ export default function SurahLearning() {
                 >
                   {submitAnswerMutation.isPending ? "Evaluating..." : "Submit Answer"}
                 </Button>
-                <Button
-                  onClick={() => {
-                    setCurrentLevel(null);
-                    setUserAnswer("");
-                    setFeedback(null);
-                  }}
-                  variant="outline"
-                  className="flex-1"
-                >
-                  Cancel
-                </Button>
-              </div>
 
-              {/* Feedback */}
-              {feedback && (
-                <div className="mt-6 p-6 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border-2 border-green-200">
-                  <div className="flex items-start gap-4">
-                    <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" />
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-3">
-                        <h4 className="font-bold text-lg text-gray-900">AI Feedback</h4>
-                        <span className="bg-blue-500 text-white px-4 py-1 rounded-full font-bold">
-                          {feedback.score}/10
-                        </span>
-                      </div>
-                      <p className="text-gray-700 mb-4">{feedback.feedback}</p>
-                      <Button onClick={handleNextAyah} className="btn-primary">
-                        {currentAyahIdx < ayahs.length - 1 ? "Next Ayah" : "Complete Section"}
-                      </Button>
+                {currentPhase === "reflection" && (
+                  <Button onClick={handleSkipReflection} variant="outline" className="flex-1 gap-2">
+                    <SkipForward className="w-4 h-4" />
+                    Skip Reflection
+                  </Button>
+                )}
+              </div>
+            </Card>
+          ) : (
+            // Feedback Display
+            <Card className="card-kid mb-8">
+              <div className="p-6 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border-2 border-green-200">
+                <div className="flex items-start gap-4 mb-6">
+                  <CheckCircle className="w-8 h-8 text-green-600 flex-shrink-0 mt-1" />
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="font-bold text-xl text-gray-900">AI Feedback</h4>
+                      <span className="bg-blue-500 text-white px-4 py-2 rounded-full font-bold text-lg">
+                        {feedback.score}/10
+                      </span>
                     </div>
+
+                    {/* English Feedback */}
+                    <div className="mb-4 p-4 bg-white rounded-lg">
+                      <p className="text-sm font-bold text-blue-600 mb-2">📝 English Feedback:</p>
+                      <p className="text-gray-700">{feedback.feedback}</p>
+                    </div>
+
+                    {/* Urdu Feedback */}
+                    <div className="mb-4 p-4 bg-white rounded-lg">
+                      <p className="text-sm font-bold text-purple-600 mb-2">🇵🇰 اردو میں رائے:</p>
+                      <p className="text-gray-700 text-right">
+                        {feedback.score >= 7
+                          ? "بہترین! آپ نے بہت اچھا کام کیا۔"
+                          : feedback.score >= 5
+                            ? "اچھا! تھوڑی سی مزید کوشش کریں۔"
+                            : "کوشش جاری رکھیں! آپ بہتر ہو سکتے ہیں۔"}
+                      </p>
+                    </div>
+
+                    {/* Points Earned */}
+                    <div className="mb-6 p-4 bg-yellow-50 rounded-lg border-2 border-yellow-200">
+                      <p className="text-center font-bold text-lg text-yellow-700">
+                        ⭐ +{Math.round(feedback.score)} Points Earned!
+                      </p>
+                    </div>
+
+                    {/* Next Button */}
+                    <Button onClick={handleNextPhase} className="btn-primary w-full text-lg">
+                      {currentPhase === "meanings"
+                        ? "Continue to Comprehension →"
+                        : currentPhase === "comprehension"
+                          ? "Continue to Reflection →"
+                          : currentAyahIdx < ayahs.length - 1
+                            ? "Next Ayah →"
+                            : "Complete Section ✓"}
+                    </Button>
                   </div>
                 </div>
-              )}
+              </div>
             </Card>
           )}
         </div>

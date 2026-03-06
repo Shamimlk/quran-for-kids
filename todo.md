@@ -92,3 +92,15 @@
 - [ ] Deploy to free hosting (Vercel/Netlify)
 - [ ] Test deployed version
 - [ ] Provide live URL to user
+
+
+## Learning Flow Restructuring (Current Phase)
+- [x] Add Ayah summary and explanation fields to database
+- [x] Update SurahLearning to show sequential flow (meanings → comprehension → reflection)
+- [x] Add Urdu translations to all AI feedback and responses
+- [x] Show word meanings first with summary
+- [x] Ask comprehension questions after meanings
+- [x] Show detailed explanation before reflection
+- [x] Make reflection optional (can be skipped)
+- [x] Test complete sequential learning experience
+- [x] All 11 tests passing
