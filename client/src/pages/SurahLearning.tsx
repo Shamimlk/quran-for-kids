@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { Link, useLocation, useParams } from "wouter";
-import { ArrowLeft, Volume2, CheckCircle, SkipForward, ChevronRight } from "lucide-react";
+import { ArrowLeft, Volume2, CheckCircle, SkipForward, ChevronRight, Home, ChevronLeft, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { getLoginUrl } from "@/const";
 import { toast } from "sonner";
@@ -23,12 +23,15 @@ export default function SurahLearning() {
   const [userAnswer, setUserAnswer] = useState("");
   const [feedback, setFeedback] = useState<{ score: number; feedback: string; urduFeedback: string } | null>(null);
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
+  const [showAyahList, setShowAyahList] = useState(false);
+  const [showSurahList, setShowSurahList] = useState(false);
 
   const surahsQuery = trpc.quran.getAllSurahs.useQuery();
   const surahAyahsQuery = trpc.quran.getSurahAyahs.useQuery({ surahId: parseInt(surahId || "0") });
   const submitAnswerMutation = trpc.quran.submitAnswer.useMutation();
 
   const surah = surahsQuery.data?.find((s) => s.id === parseInt(surahId || "0"));
+  const allSurahs = surahsQuery.data || [];
   const ayahs = surahAyahsQuery.data || [];
   const currentAyah = ayahs[currentAyahIdx];
 
@@ -117,8 +120,8 @@ export default function SurahLearning() {
           <div className="text-6xl mb-4">📚</div>
           <h2 className="text-2xl font-bold mb-4 text-gray-900">Loading Content</h2>
           <p className="text-gray-700 mb-6">Preparing your learning material...</p>
-          <Link href="/dashboard">
-            <Button className="btn-secondary w-full">Back to Dashboard</Button>
+          <Link href="/">
+            <Button className="btn-secondary w-full">Back to Home</Button>
           </Link>
         </Card>
       </div>
@@ -148,7 +151,6 @@ export default function SurahLearning() {
       setCurrentWordIdx(currentWordIdx + 1);
       setIsFlipped(false);
     } else {
-      // Move to questions stage
       setCurrentStage("questions");
       setCurrentWordIdx(0);
       setCurrentQuestionIdx(0);
@@ -175,7 +177,6 @@ export default function SurahLearning() {
       setCurrentQuestionIdx(currentQuestionIdx + 1);
       setFeedback(null);
     } else {
-      // Move to understanding stage
       setCurrentStage("understanding");
       setFeedback(null);
     }
@@ -215,7 +216,7 @@ export default function SurahLearning() {
       setIsFlipped(false);
     } else {
       toast.success("🎉 Excellent! You've completed all Ayahs!");
-      navigate("/dashboard");
+      navigate("/");
     }
   };
 
@@ -230,8 +231,36 @@ export default function SurahLearning() {
       setIsFlipped(false);
     } else {
       toast.success("🎉 Perfect! You've completed this Surah section!");
-      navigate("/dashboard");
+      navigate("/");
     }
+  };
+
+  const handlePreviousAyah = () => {
+    if (currentAyahIdx > 0) {
+      setCurrentAyahIdx(currentAyahIdx - 1);
+      setCurrentStage("flashcards");
+      setCurrentWordIdx(0);
+      setCurrentQuestionIdx(0);
+      setUserAnswer("");
+      setFeedback(null);
+      setIsFlipped(false);
+    }
+  };
+
+  const handleJumpToAyah = (index: number) => {
+    setCurrentAyahIdx(index);
+    setCurrentStage("flashcards");
+    setCurrentWordIdx(0);
+    setCurrentQuestionIdx(0);
+    setUserAnswer("");
+    setFeedback(null);
+    setIsFlipped(false);
+    setShowAyahList(false);
+  };
+
+  const handleSwitchSurah = (newSurahId: number) => {
+    navigate(`/surah/${newSurahId}`);
+    setShowSurahList(false);
   };
 
   const stageLabels = {
@@ -243,17 +272,67 @@ export default function SurahLearning() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
-      {/* Header */}
+      {/* Enhanced Header with Breadcrumbs */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
-        <div className="container flex items-center justify-between py-4">
-          <Link href="/dashboard">
-            <Button variant="ghost" className="gap-2">
-              <ArrowLeft className="w-5 h-5" />
-              Back
-            </Button>
-          </Link>
-          <h1 className="text-2xl font-bold text-gray-900">{surah?.englishName}</h1>
-          <div className="w-20"></div>
+        <div className="container py-4">
+          {/* Breadcrumb Navigation */}
+          <div className="flex items-center gap-2 mb-4 text-sm text-gray-600 flex-wrap">
+            <Link href="/">
+              <button className="flex items-center gap-1 hover:text-blue-600 font-medium">
+                <Home className="w-4 h-4" />
+                Home
+              </button>
+            </Link>
+            <ChevronRight className="w-4 h-4" />
+            <span className="font-bold text-gray-900">{surah?.englishName}</span>
+            <ChevronRight className="w-4 h-4" />
+            <span className="text-gray-900">Ayah {currentAyahIdx + 1}</span>
+          </div>
+
+          {/* Main Header with Controls */}
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Link href="/">
+                <Button variant="ghost" size="sm" className="gap-2">
+                  <ArrowLeft className="w-4 h-4" />
+                  Home
+                </Button>
+              </Link>
+            </div>
+
+            <h1 className="text-xl font-bold text-gray-900 text-center flex-1">
+              {surah?.englishName}
+            </h1>
+
+            {/* Surah Selector Dropdown */}
+            <div className="relative">
+              <button
+                onClick={() => setShowSurahList(!showSurahList)}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-bold text-sm"
+              >
+                <ChevronDown className="w-4 h-4" />
+                Change Surah
+              </button>
+
+              {showSurahList && (
+                <div className="absolute right-0 mt-2 w-64 bg-white border border-gray-300 rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto">
+                  <div className="p-2">
+                    {allSurahs.map((s) => (
+                      <button
+                        key={s.id}
+                        onClick={() => handleSwitchSurah(s.id)}
+                        className={`w-full text-left px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors ${
+                          s.id === parseInt(surahId || "0") ? "bg-blue-100 font-bold" : ""
+                        }`}
+                      >
+                        <span className="font-bold text-blue-600">{s.surahNumber}.</span> {s.englishName}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -309,6 +388,37 @@ export default function SurahLearning() {
                 <h3 className="font-bold text-gray-900 mb-2">اردو (Urdu)</h3>
                 <p className="text-gray-700 text-right">{currentAyah.urduTranslation}</p>
               </div>
+            </div>
+
+            {/* Ayah Navigation */}
+            <div className="flex gap-2 flex-wrap">
+              <button
+                onClick={() => setShowAyahList(!showAyahList)}
+                className="flex items-center gap-2 px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 font-bold text-sm"
+              >
+                <ChevronDown className="w-4 h-4" />
+                Jump to Ayah
+              </button>
+
+              {showAyahList && (
+                <div className="w-full bg-white border-2 border-purple-300 rounded-lg p-4">
+                  <div className="grid grid-cols-4 md:grid-cols-6 gap-2">
+                    {ayahs.map((_, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => handleJumpToAyah(idx)}
+                        className={`p-2 rounded-lg font-bold transition-colors ${
+                          idx === currentAyahIdx
+                            ? "bg-purple-500 text-white"
+                            : "bg-gray-100 text-gray-900 hover:bg-purple-100"
+                        }`}
+                      >
+                        {idx + 1}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </Card>
 
@@ -476,14 +586,17 @@ export default function SurahLearning() {
               <div className="flex gap-4">
                 <Button
                   onClick={handleReflectionSubmit}
-                  disabled={submitAnswerMutation.isPending || !userAnswer.trim()}
-                  className="btn-success flex-1"
+                  disabled={!userAnswer.trim()}
+                  className="btn-primary flex-1"
                 >
-                  {submitAnswerMutation.isPending ? "Submitting..." : "Submit Reflection"}
+                  Submit Reflection
                 </Button>
-
-                <Button onClick={handleSkipReflection} variant="outline" className="flex-1 gap-2">
-                  <SkipForward className="w-4 h-4" />
+                <Button
+                  onClick={handleSkipReflection}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  <SkipForward className="w-4 h-4 mr-2" />
                   Skip
                 </Button>
               </div>
@@ -498,7 +611,7 @@ export default function SurahLearning() {
                   <CheckCircle className="w-8 h-8 text-green-600 flex-shrink-0 mt-1" />
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-4">
-                      <h4 className="font-bold text-xl text-gray-900">Reflection Feedback</h4>
+                      <h4 className="font-bold text-xl text-gray-900">Great Reflection!</h4>
                       <span className="bg-blue-500 text-white px-4 py-2 rounded-full font-bold">
                         {feedback.score}/10
                       </span>
@@ -507,20 +620,43 @@ export default function SurahLearning() {
                     <p className="text-gray-700 mb-4">{feedback.feedback}</p>
                     <p className="text-gray-700 text-right mb-6">{feedback.urduFeedback}</p>
 
-                    <div className="mb-6 p-4 bg-yellow-50 rounded-lg border-2 border-yellow-200">
-                      <p className="text-center font-bold text-lg text-yellow-700">
-                        ⭐ +{Math.round(feedback.score)} Points Earned!
-                      </p>
-                    </div>
-
                     <Button onClick={handleNextAyah} className="btn-primary w-full">
-                      {currentAyahIdx < ayahs.length - 1 ? "Next Ayah →" : "Complete Section ✓"}
+                      {currentAyahIdx < ayahs.length - 1 ? "Next Ayah →" : "Complete Surah →"}
                     </Button>
                   </div>
                 </div>
               </div>
             </Card>
           )}
+
+          {/* Navigation Buttons */}
+          <div className="flex gap-4 justify-between mt-8 flex-wrap">
+            <Button
+              onClick={handlePreviousAyah}
+              disabled={currentAyahIdx === 0}
+              variant="outline"
+              className="gap-2"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Previous Ayah
+            </Button>
+
+            <Link href="/">
+              <Button variant="outline" className="gap-2">
+                <Home className="w-4 h-4" />
+                Back to Home
+              </Button>
+            </Link>
+
+            <Button
+              onClick={handleNextAyah}
+              disabled={currentStage !== "reflection" && currentStage !== "understanding"}
+              className="btn-primary gap-2"
+            >
+              Next Ayah
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
       </div>
     </div>
