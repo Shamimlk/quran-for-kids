@@ -60,8 +60,11 @@ export default function Contact() {
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold mb-4 text-gray-900">Get in Touch</h2>
-            <p className="text-xl text-gray-700">
+            <p className="text-xl text-gray-700 mb-2">
               Have questions or feedback? We'd love to hear from you!
+            </p>
+            <p className="text-sm text-gray-600">
+              <strong>Malik Innovations</strong> - Made by Ehtesham
             </p>
           </div>
 
@@ -159,6 +162,9 @@ export default function Contact() {
             <Link href="/">
               <Button className="btn-secondary">Back to Home</Button>
             </Link>
+            <p className="text-xs text-gray-500 mt-6">
+              &copy; 2026 Malik Innovations by Ehtesham. All rights reserved.
+            </p>
           </div>
         </div>
       </div>

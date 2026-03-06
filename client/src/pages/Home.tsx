@@ -19,7 +19,7 @@ export default function Home() {
             </div>
             <div>
               <h1 className="font-bold text-lg text-gray-900">Malik Innovations</h1>
-              <p className="text-xs text-gray-600">AI Quran Learning</p>
+              <p className="text-xs text-gray-600">Made by Ehtesham | AI Quran Learning</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
@@ -258,7 +258,7 @@ export default function Home() {
             </div>
           </div>
           <div className="border-t border-gray-700 pt-8 text-center text-sm">
-            <p>&copy; 2026 Malik Innovations. All rights reserved. | Made with ❤️ for Islamic Education</p>
+            <p>&copy; 2026 Malik Innovations by Ehtesham. All rights reserved. | Made with ❤️ for Islamic Education</p>
           </div>
         </div>
       </footer>

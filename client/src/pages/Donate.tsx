@@ -25,8 +25,11 @@ export default function Donate() {
         <div className="max-w-3xl mx-auto text-center mb-16">
           <div className="text-6xl mb-6">❤️</div>
           <h2 className="text-4xl font-bold mb-4 text-gray-900">Help Us Keep Learning Free</h2>
-          <p className="text-xl text-gray-700 mb-8">
+          <p className="text-xl text-gray-700 mb-4">
             Malik Innovations is dedicated to making Quranic education accessible to every child worldwide. Your support helps us maintain and expand this platform.
+          </p>
+          <p className="text-sm text-gray-600">
+            <strong>Made by Ehtesham</strong> for Islamic Education
           </p>
         </div>
 
@@ -250,6 +253,9 @@ export default function Donate() {
                 <Button className="btn-secondary px-8 py-4 text-lg">Back to Home</Button>
               </Link>
             </div>
+            <p className="text-xs text-gray-500 mt-8">
+              &copy; 2026 Malik Innovations by Ehtesham. All rights reserved.
+            </p>
           </div>
         </div>
       </div>

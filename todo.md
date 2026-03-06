@@ -74,3 +74,15 @@
 - [x] Create Surah learning page with full interface
 - [x] Update Dashboard to link to Surah pages
 - [x] All tests passing (11/11)
+
+
+## Testing & Deployment Phase
+- [ ] Add creator attribution "Made by Ehtesham Malik Innovations" to header/footer
+- [ ] Add creator attribution to Contact page
+- [ ] Test login flow as authenticated user
+- [ ] Test practice/learning section access
+- [ ] Identify and fix any errors in practice section
+- [ ] Verify audio playback works correctly
+- [ ] Deploy to free hosting (Vercel/Netlify)
+- [ ] Test deployed version
+- [ ] Provide live URL to user
