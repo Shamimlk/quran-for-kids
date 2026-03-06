@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE `ayahs` ADD `sahihInternational` text;\nALTER TABLE `ayahs` ADD `yusufAli` text;\nALTER TABLE `ayahs` ADD `pickthall` text;\nALTER TABLE `ayahs` ADD `urduTafsir` text;\nALTER TABLE `ayahs` ADD `tafsirSummary` text;\nALTER TABLE `ayahs` ADD `tafsirUrdu` text;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2rFhbUUZqShtHQY.e303207994b4 --database Vm3iXREfCAJ4x5MiLJVnMF --execute ALTER TABLE `ayahs` ADD `sahihInternational` text;\nALTER TABLE `ayahs` ADD `yusufAli` text;\nALTER TABLE `ayahs` ADD `pickthall` text;\nALTER TABLE `ayahs` ADD `urduTafsir` text;\nALTER TABLE `ayahs` ADD `tafsirSummary` text;\nALTER TABLE `ayahs` ADD `tafsirUrdu` text;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2517
+}

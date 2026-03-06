@@ -51,6 +51,12 @@ export const ayahs = mysqlTable("ayahs", {
   englishTranslation: text("englishTranslation"),
   urduTranslation: text("urduTranslation"),
   audioUrl: varchar("audioUrl", { length: 500 }),
+  sahihInternational: text("sahihInternational"),
+  yusufAli: text("yusufAli"),
+  pickthall: text("pickthall"),
+  urduTafsir: text("urduTafsir"),
+  tafsirSummary: text("tafsirSummary"),
+  tafsirUrdu: text("tafsirUrdu"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 

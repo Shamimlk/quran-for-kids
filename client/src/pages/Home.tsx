@@ -3,7 +3,73 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getLoginUrl } from "@/const";
 import { Link } from "wouter";
-import { BookOpen, Zap, Trophy, Users, ArrowRight, Star, Heart } from "lucide-react";
+import { BookOpen, Zap, Trophy, Users, ArrowRight, Star, Heart, Grid3x3, Search } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { useState } from "react";
+
+function SurahGrid() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const surahsQuery = trpc.quran.getAllSurahs.useQuery();
+  const surahs = surahsQuery.data || [];
+  const { user } = useAuth();
+
+  const filteredSurahs = surahs.filter(
+    (surah) =>
+      surah.englishName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      surah.urduName?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  if (!user) {
+    return (
+      <Card className="card-kid text-center p-8">
+        <p className="text-gray-700 mb-4">Sign in to browse all Surahs and start learning</p>
+        <a href={getLoginUrl()}>
+          <Button className="btn-primary">Sign In to Continue</Button>
+        </a>
+      </Card>
+    );
+  }
+
+  return (
+    <div>
+      <div className="mb-8 relative">
+        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+        <input
+          type="text"
+          placeholder="Search Surahs..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="w-full pl-12 pr-4 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
+        />
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {filteredSurahs.map((surah) => (
+          <Link key={surah.id} href={`/surah/${surah.id}`}>
+            <Card className="card-kid p-4 hover:shadow-lg hover:border-blue-500 transition-all cursor-pointer h-full">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-blue-600 mb-2">{surah.surahNumber}</div>
+                <h4 className="font-bold text-gray-900 mb-1">{surah.englishName}</h4>
+                <p className="arabic text-lg text-gray-700 mb-2">{surah.arabicName}</p>
+                <p className="text-xs text-gray-600 mb-2">{surah.urduName}</p>
+                <div className="flex justify-between items-center text-xs text-gray-600">
+                  <span>{surah.totalAyahs} Ayahs</span>
+                  <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded">{surah.revelation}</span>
+                </div>
+              </div>
+            </Card>
+          </Link>
+        ))}
+      </div>
+
+      {filteredSurahs.length === 0 && (
+        <Card className="card-kid text-center p-8">
+          <p className="text-gray-700">No Surahs found matching your search</p>
+        </Card>
+      )}
+    </div>
+  );
+}
 
 export default function Home() {
   const { user, isAuthenticated } = useAuth();
@@ -224,6 +290,19 @@ export default function Home() {
             </Link>
           </div>
         </Card>
+      </section>
+
+      {/* Surah Selection Section */}
+      <section className="container py-16 md:py-24">
+        <div className="mb-12">
+          <h3 className="text-4xl font-bold text-center mb-4 text-gray-900">
+            📖 Choose a Surah to Start Learning
+          </h3>
+          <p className="text-center text-gray-700 text-lg mb-8">
+            All 114 Surahs of the Quran available with Tafsir bi'l-Ma'thur methodology
+          </p>
+        </div>
+        <SurahGrid />
       </section>
 
       {/* Footer */}
