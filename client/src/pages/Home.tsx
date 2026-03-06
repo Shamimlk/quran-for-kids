@@ -45,7 +45,7 @@ function SurahGrid() {
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {filteredSurahs.map((surah) => (
-          <Link key={surah.id} href={`/surah/${surah.id}`}>
+          <Link key={surah.id} href={`/surah/${surah.id}/ayahs`}>
             <Card className="card-kid p-4 hover:shadow-lg hover:border-blue-500 transition-all cursor-pointer h-full">
               <div className="text-center">
                 <div className="text-3xl font-bold text-blue-600 mb-2">{surah.surahNumber}</div>

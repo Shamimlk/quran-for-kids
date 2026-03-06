@@ -9,6 +9,7 @@ import Contact from "./pages/Contact";
 import Dashboard from "./pages/Dashboard";
 import Progress from "./pages/Progress";
 import SurahLearning from "./pages/SurahLearning";
+import AyahSelection from "./pages/AyahSelection";
 import Donate from "./pages/Donate";
 
 function Router() {
@@ -18,7 +19,8 @@ function Router() {
       <Route path={"/contact"} component={Contact} />
       <Route path={"/dashboard"} component={Dashboard} />
       <Route path={"/progress"} component={Progress} />
-      <Route path={"/surah/:surahId"} component={SurahLearning} />
+      <Route path={"/surah/:surahId/ayahs"} component={AyahSelection} />
+      <Route path={"/surah/:surahId/ayah/:ayahId"} component={SurahLearning} />
       <Route path={"/donate"} component={Donate} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

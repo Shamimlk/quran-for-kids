@@ -140,3 +140,16 @@
 - [x] Test all navigation flows
 - [x] Verify responsive design on mobile/tablet/desktop
 - [x] All 11 tests passing
+
+
+## User Flow Restructuring (Current Phase)
+- [x] Create Surah selection page with all 114 Surahs displayed prominently
+- [x] Add Surah metadata display (name, Ayah count, revelation type, difficulty)
+- [x] Create Ayah selection page for chosen Surah
+- [x] Show all Ayahs in grid/list format with preview text
+- [x] Update SurahLearning to accept selected Ayah as starting point
+- [x] Update Home page to display Surah grid as main feature
+- [x] Remove Dashboard Surah list (consolidate on Home)
+- [x] Test complete flow: Home → Select Surah → Select Ayah → Start Training
+- [x] Verify responsive design on all devices
+- [x] All 11 tests passing
