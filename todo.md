@@ -85,6 +85,10 @@
 - [x] Test practice/learning section access
 - [x] Verify audio playback works correctly
 - [x] All 11 tests passing
+- [x] Seed database with Surah Al-Fatihah and Ayahs
+- [x] Add getSurahAyahs backend route
+- [x] Update SurahLearning to fetch real backend data
+- [x] Fix TypeScript errors in SurahLearning
 - [ ] Deploy to free hosting (Vercel/Netlify)
 - [ ] Test deployed version
 - [ ] Provide live URL to user

@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { Link, useLocation, useParams } from "wouter";
-import { ArrowLeft, Volume2, CheckCircle, AlertCircle } from "lucide-react";
-import { useState, useEffect } from "react";
+import { ArrowLeft, Volume2, CheckCircle } from "lucide-react";
+import { useState } from "react";
 import { getLoginUrl } from "@/const";
 import { toast } from "sonner";
 
@@ -22,75 +22,12 @@ export default function SurahLearning() {
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
 
   const surahsQuery = trpc.quran.getAllSurahs.useQuery();
+  const surahAyahsQuery = trpc.quran.getSurahAyahs.useQuery({ surahId: parseInt(surahId || "0") });
   const submitAnswerMutation = trpc.quran.submitAnswer.useMutation();
 
   const surah = surahsQuery.data?.find((s) => s.id === parseInt(surahId || "0"));
-
-  // Mock Ayahs data - in production, fetch from backend
-  const mockAyahs = [
-    {
-      id: 1,
-      surahId: parseInt(surahId || "1"),
-      ayahNumber: 1,
-      arabicText: "الحمد لله رب العالمين",
-      transliteration: "Al-hamdu lillaahi rabbi al-'aalameen",
-      englishTranslation: "All praise is due to Allah, the Lord of all worlds",
-      urduTranslation: "تمام تعریفیں اللہ کے لیے ہیں جو تمام جہانوں کا رب ہے",
-      audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3",
-      wordMeanings: [
-        {
-          word: "الحمد",
-          meaning: "Praise/Gratitude",
-          urdu: "تعریف",
-          audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3",
-        },
-        {
-          word: "لله",
-          meaning: "To Allah",
-          urdu: "اللہ کے لیے",
-          audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3",
-        },
-        {
-          word: "رب",
-          meaning: "Lord/Sustainer",
-          urdu: "رب",
-          audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3",
-        },
-        {
-          word: "العالمين",
-          meaning: "All worlds/universes",
-          urdu: "تمام جہانوں",
-          audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3",
-        },
-      ],
-    },
-    {
-      id: 2,
-      surahId: parseInt(surahId || "1"),
-      ayahNumber: 2,
-      arabicText: "الرحمن الرحيم",
-      transliteration: "Ar-Rahman ar-Rahim",
-      englishTranslation: "The Most Gracious, the Most Merciful",
-      urduTranslation: "بہت مہربان، بہت رحم والا",
-      audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3",
-      wordMeanings: [
-        {
-          word: "الرحمن",
-          meaning: "The Most Gracious",
-          urdu: "بہت مہربان",
-          audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3",
-        },
-        {
-          word: "الرحيم",
-          meaning: "The Most Merciful",
-          urdu: "بہت رحم والا",
-          audioUrl: "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3",
-        },
-      ],
-    },
-  ];
-
-  const currentAyah = mockAyahs[currentAyahIdx];
+  const ayahs = surahAyahsQuery.data || [];
+  const currentAyah = ayahs[currentAyahIdx];
 
   if (loading) {
     return (
@@ -118,7 +55,22 @@ export default function SurahLearning() {
     );
   }
 
-  const playAudio = (audioUrl: string, label: string) => {
+  if (!currentAyah) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center">
+        <Card className="card-kid text-center p-8 max-w-md">
+          <div className="text-6xl mb-4">📚</div>
+          <h2 className="text-2xl font-bold mb-4 text-gray-900">Loading Content</h2>
+          <p className="text-gray-700 mb-6">Preparing your learning material...</p>
+          <Link href="/dashboard">
+            <Button className="btn-secondary w-full">Back to Dashboard</Button>
+          </Link>
+        </Card>
+      </div>
+    );
+  }
+
+  const playAudio = (audioUrl: string) => {
     if (!audioUrl) {
       toast.error("Audio not available");
       return;
@@ -153,7 +105,7 @@ export default function SurahLearning() {
   };
 
   const handleNextAyah = () => {
-    if (currentAyahIdx < mockAyahs.length - 1) {
+    if (currentAyahIdx < ayahs.length - 1) {
       setCurrentAyahIdx(currentAyahIdx + 1);
       setCurrentLevel(null);
       setUserAnswer("");
@@ -192,7 +144,7 @@ export default function SurahLearning() {
           <div className="mb-8">
             <div className="flex justify-between items-center mb-2">
               <span className="font-bold text-gray-900">
-                Ayah {currentAyahIdx + 1} of {mockAyahs.length}
+                Ayah {currentAyahIdx + 1} of {ayahs.length}
               </span>
               <span className="text-sm text-gray-600">
                 {currentLevel ? "Learning in progress..." : "Choose a learning level"}
@@ -201,7 +153,7 @@ export default function SurahLearning() {
             <div className="progress-bar-kid">
               <div
                 className="progress-bar-fill"
-                style={{ width: `${((currentAyahIdx + 1) / mockAyahs.length) * 100}%` }}
+                style={{ width: `${ayahs.length > 0 ? ((currentAyahIdx + 1) / ayahs.length) * 100 : 0}%` }}
               ></div>
             </div>
           </div>
@@ -219,8 +171,8 @@ export default function SurahLearning() {
               <p className="arabic text-4xl font-bold text-gray-900 mb-4">{currentAyah.arabicText}</p>
               <p className="text-gray-700 text-lg mb-4">{currentAyah.transliteration}</p>
               <button
-                onClick={() => playAudio(currentAyah.audioUrl, "Ayah")}
-                disabled={playingAudio === currentAyah.audioUrl}
+                onClick={() => currentAyah.audioUrl && playAudio(currentAyah.audioUrl)}
+                disabled={playingAudio === currentAyah.audioUrl || !currentAyah.audioUrl}
                 className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-bold disabled:opacity-50"
               >
                 <Volume2 className="w-5 h-5" />
@@ -280,29 +232,6 @@ export default function SurahLearning() {
                     : "Write your reflection"}
               </h3>
 
-              {currentLevel === "word" && (
-                <div className="grid md:grid-cols-2 gap-4 mb-6">
-                  {currentAyah.wordMeanings.map((wm, idx) => (
-                    <div key={idx} className="bg-gray-50 rounded-lg p-4">
-                      <div className="flex items-start justify-between mb-2">
-                        <div>
-                          <p className="arabic text-2xl font-bold text-gray-900">{wm.word}</p>
-                          <p className="text-gray-700 font-bold mb-1">{wm.meaning}</p>
-                          <p className="text-gray-600 text-sm">{wm.urdu}</p>
-                        </div>
-                        <button
-                          onClick={() => playAudio(wm.audioUrl, `Word: ${wm.word}`)}
-                          disabled={playingAudio === wm.audioUrl}
-                          className="text-blue-600 hover:text-blue-700 disabled:opacity-50"
-                        >
-                          <Volume2 className="w-5 h-5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
               <textarea
                 value={userAnswer}
                 onChange={(e) => setUserAnswer(e.target.value)}
@@ -351,7 +280,7 @@ export default function SurahLearning() {
                       </div>
                       <p className="text-gray-700 mb-4">{feedback.feedback}</p>
                       <Button onClick={handleNextAyah} className="btn-primary">
-                        {currentAyahIdx < mockAyahs.length - 1 ? "Next Ayah" : "Complete Section"}
+                        {currentAyahIdx < ayahs.length - 1 ? "Next Ayah" : "Complete Section"}
                       </Button>
                     </div>
                   </div>

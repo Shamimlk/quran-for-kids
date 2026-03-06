@@ -36,6 +36,13 @@ export const appRouter = router({
         return { surah, ayahs };
       }),
 
+    // Get Ayahs for a Surah
+    getSurahAyahs: publicProcedure
+      .input(z.object({ surahId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getAyahsBySurah(input.surahId);
+      }),
+
     // Get Ayah with word meanings
     getAyahWithMeanings: publicProcedure
       .input(z.object({ ayahId: z.number() }))

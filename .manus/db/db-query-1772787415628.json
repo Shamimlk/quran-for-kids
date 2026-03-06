@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO ayahs (surahId, ayahNumber, arabicText, transliteration, englishTranslation, urduTranslation, audioUrl)\nVALUES \n(1, 1, 'الحمد لله رب العالمين', 'Al-hamdu lillaahi rabbi al-aalameen', 'All praise is due to Allah, the Lord of all worlds', 'تمام تعریفیں اللہ کے لیے ہیں جو تمام جہانوں کا رب ہے', 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3'),\n(1, 2, 'الرحمن الرحيم', 'Ar-Rahman ar-Rahim', 'The Most Gracious, the Most Merciful', 'بہت مہربان، بہت رحم والا', 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3');",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2rFhbUUZqShtHQY.e303207994b4 --database Vm3iXREfCAJ4x5MiLJVnMF --execute INSERT INTO ayahs (surahId, ayahNumber, arabicText, transliteration, englishTranslation, urduTranslation, audioUrl)\nVALUES \n(1, 1, 'الحمد لله رب العالمين', 'Al-hamdu lillaahi rabbi al-aalameen', 'All praise is due to Allah, the Lord of all worlds', 'تمام تعریفیں اللہ کے لیے ہیں جو تمام جہانوں کا رب ہے', 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3'),\n(1, 2, 'الرحمن الرحيم', 'Ar-Rahman ar-Rahim', 'The Most Gracious, the Most Merciful', 'بہت مہربان، بہت رحم والا', 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3');",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 368
+}
