@@ -104,3 +104,14 @@
 - [x] Make reflection optional (can be skipped)
 - [x] Test complete sequential learning experience
 - [x] All 11 tests passing
+
+
+## Flashcard Learning Flow (New Phase)
+- [x] Create flashcard-style word meaning cards (one word at a time)
+- [x] Implement flip animation for flashcards
+- [x] Add step-by-step question progression after flashcards
+- [x] Create understanding section with detailed explanation
+- [x] Add reflection section (optional, can skip)
+- [x] Implement proper navigation between all sections
+- [x] Test complete flashcard flow
+- [x] Verify all tests still passing (11/11 passing)
