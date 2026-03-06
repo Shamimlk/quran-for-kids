@@ -127,24 +127,23 @@ export default function Dashboard() {
           <h3 className="text-2xl font-bold mb-6 text-gray-900">Continue Learning</h3>
           <div className="grid md:grid-cols-2 gap-6">
             {surahs.slice(0, 4).map((surah) => (
-              <div
-                key={surah.id}
-                className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer"
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <p className="text-sm text-gray-600 font-bold">Surah {surah.surahNumber}</p>
-                    <h4 className="text-xl font-bold text-gray-900">{surah.englishName}</h4>
-                    <p className="arabic text-2xl text-gray-900 mt-2">{surah.arabicName}</p>
+              <Link key={surah.id} href={`/surah/${surah.id}`}>
+                <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer">
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <p className="text-sm text-gray-600 font-bold">Surah {surah.surahNumber}</p>
+                      <h4 className="text-xl font-bold text-gray-900">{surah.englishName}</h4>
+                      <p className="arabic text-2xl text-gray-900 mt-2">{surah.arabicName}</p>
+                    </div>
+                    <BookOpen className="w-8 h-8 text-blue-500" />
                   </div>
-                  <BookOpen className="w-8 h-8 text-blue-500" />
+                  <p className="text-sm text-gray-600 mb-4">{surah.totalAyahs} Ayahs</p>
+                  <div className="progress-bar-kid mb-3">
+                    <div className="progress-bar-fill" style={{ width: "30%" }}></div>
+                  </div>
+                  <Button className="btn-primary w-full">Start Learning</Button>
                 </div>
-                <p className="text-sm text-gray-600 mb-4">{surah.totalAyahs} Ayahs</p>
-                <div className="progress-bar-kid mb-3">
-                  <div className="progress-bar-fill" style={{ width: "30%" }}></div>
-                </div>
-                <Button className="btn-primary w-full">Start Learning</Button>
-              </div>
+              </Link>
             ))}
           </div>
         </Card>
@@ -156,9 +155,9 @@ export default function Dashboard() {
               📊 View Progress
             </Button>
           </Link>
-          <Link href="/trial">
+          <Link href="/donate">
             <Button className="btn-primary w-full py-6 text-lg">
-              🎓 Practice Trial
+              ❤️ Support Us
             </Button>
           </Link>
           <Link href="/contact">

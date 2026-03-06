@@ -5,19 +5,21 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
-import Trial from "./pages/Trial";
 import Contact from "./pages/Contact";
 import Dashboard from "./pages/Dashboard";
 import Progress from "./pages/Progress";
+import SurahLearning from "./pages/SurahLearning";
+import Donate from "./pages/Donate";
 
 function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
-      <Route path={"/trial"} component={Trial} />
       <Route path={"/contact"} component={Contact} />
       <Route path={"/dashboard"} component={Dashboard} />
       <Route path={"/progress"} component={Progress} />
+      <Route path={"/surah/:surahId"} component={SurahLearning} />
+      <Route path={"/donate"} component={Donate} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
