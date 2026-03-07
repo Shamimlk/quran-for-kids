@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { Link, useLocation, useParams } from "wouter";
 import { ArrowLeft, Volume2, CheckCircle, SkipForward, ChevronRight, Home, ChevronLeft, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { getLoginUrl } from "@/const";
 import { toast } from "sonner";
 
@@ -34,6 +34,20 @@ export default function SurahLearning() {
   const allSurahs = surahsQuery.data || [];
   const ayahs = surahAyahsQuery.data || [];
   const currentAyah = ayahs[currentAyahIdx];
+
+  // Reset learning state when ayahId changes
+  useEffect(() => {
+    setCurrentAyahIdx(0);
+    setCurrentStage("flashcards");
+    setCurrentWordIdx(0);
+    setCurrentQuestionIdx(0);
+    setIsFlipped(false);
+    setUserAnswer("");
+    setFeedback(null);
+    setPlayingAudio(null);
+    setShowAyahList(false);
+    setShowSurahList(false);
+  }, [ayahId, surahId]);
 
   // Mock word meanings for flashcards
   const wordMeanings = [
