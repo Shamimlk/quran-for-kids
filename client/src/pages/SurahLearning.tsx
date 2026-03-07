@@ -11,7 +11,7 @@ import { toast } from "sonner";
 type LearningStage = "flashcards" | "questions" | "understanding" | "reflection" | "complete" | null;
 
 export default function SurahLearning() {
-  const { surahId } = useParams<{ surahId: string }>();
+  const { surahId, ayahId } = useParams<{ surahId: string; ayahId: string }>();
   const { user, loading } = useAuth();
   const [, navigate] = useLocation();
 
