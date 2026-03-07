@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { Link, useLocation } from "wouter";
-import { LogOut, BookOpen, Trophy, Flame, Star } from "lucide-react";
-import { useEffect } from "react";
+import { LogOut, BookOpen, Trophy, Flame, Star, Search, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 export default function Dashboard() {
   const { user, logout, loading } = useAuth();
@@ -37,6 +37,13 @@ export default function Dashboard() {
   const stats = gamificationQuery.data?.stats;
   const badges = gamificationQuery.data?.badges || [];
   const surahs = surahsQuery.data || [];
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredSurahs = surahs.filter((surah) =>
+    surah.englishName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    surah.arabicName.includes(searchQuery) ||
+    surah.surahNumber.toString().includes(searchQuery)
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
@@ -122,11 +129,41 @@ export default function Dashboard() {
           </Card>
         )}
 
+        {/* Search Bar */}
+        <Card className="card-kid mb-8">
+          <div className="relative">
+            <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
+              <Search className="w-5 h-5 text-gray-400" />
+            </div>
+            <input
+              type="text"
+              placeholder="Search Surah by name or number..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-12 pr-12 py-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none text-gray-900 placeholder-gray-500"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+        </Card>
+
         {/* All Surahs */}
         <Card className="card-kid mb-8">
-          <h3 className="text-2xl font-bold mb-6 text-gray-900">📖 All Surahs ({surahs.length})</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {surahs.map((surah) => (
+          <h3 className="text-2xl font-bold mb-6 text-gray-900">📖 Surahs ({filteredSurahs.length})</h3>
+          {filteredSurahs.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-gray-600 text-lg font-bold">No Surahs found matching "{searchQuery}"</p>
+              <p className="text-gray-500 mt-2">Try searching by name, Arabic name, or Surah number</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {filteredSurahs.map((surah) => (
               <Link key={surah.id} href={`/surah/${surah.id}/ayahs`}>
                 <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-4 hover:shadow-lg transition-all cursor-pointer border-2 border-transparent hover:border-blue-400">
                   <div className="text-center">
@@ -139,10 +176,12 @@ export default function Dashboard() {
                 </div>
               </Link>
             ))}
-          </div>
+            </div>
+          )}
         </Card>
 
         {/* Quick Actions */}
+        {filteredSurahs.length > 0 && (
         <div className="grid md:grid-cols-3 gap-6">
           <Link href="/progress">
             <Button className="btn-secondary w-full py-6 text-lg">
@@ -160,6 +199,7 @@ export default function Dashboard() {
             </Button>
           </Link>
         </div>
+        )}
       </div>
     </div>
   );
