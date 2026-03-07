@@ -7,8 +7,9 @@ import { ArrowLeft, Volume2, CheckCircle, SkipForward, ChevronRight, Home, Chevr
 import { useState, useEffect } from "react";
 import { getLoginUrl } from "@/const";
 import { toast } from "sonner";
+import VoiceRecorder from "@/components/VoiceRecorder";
 
-type LearningStage = "flashcards" | "questions" | "understanding" | "reflection" | "complete" | null;
+type LearningStage = "flashcards" | "questions" | "understanding" | "reflection" | "voice-practice" | "complete" | null;
 
 export default function SurahLearning() {
   const { surahId, ayahId } = useParams<{ surahId: string; ayahId: string }>();
@@ -21,7 +22,7 @@ export default function SurahLearning() {
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [userAnswer, setUserAnswer] = useState("");
-  const [feedback, setFeedback] = useState<{ score: number; feedback: string; urduFeedback: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ score: number; feedback: string; urduFeedback: string; mistakes?: string[] } | null>(null);
   const [playingAudio, setPlayingAudio] = useState<string | null>(null);
   const [showAyahList, setShowAyahList] = useState(false);
   const [showSurahList, setShowSurahList] = useState(false);
@@ -634,13 +635,63 @@ export default function SurahLearning() {
                     <p className="text-gray-700 mb-4">{feedback.feedback}</p>
                     <p className="text-gray-700 text-right mb-6">{feedback.urduFeedback}</p>
 
-                    <Button onClick={handleNextAyah} className="btn-primary w-full">
-                      {currentAyahIdx < ayahs.length - 1 ? "Next Ayah →" : "Complete Surah →"}
+                    <Button onClick={() => setCurrentStage("voice-practice")} className="btn-primary w-full">
+                      Practice Recitation →
                     </Button>
                   </div>
                 </div>
               </div>
             </Card>
+          )}
+
+          {/* VOICE PRACTICE STAGE */}
+          {currentStage === "voice-practice" && (
+            <>
+              <VoiceRecorder
+                ayahText={currentAyah.englishTranslation || ""}
+                ayahArabic={currentAyah.arabicText || ""}
+                onRecordingComplete={(voiceFeedback) => {
+                  setFeedback(voiceFeedback);
+                }}
+              />
+
+              {feedback && feedback.mistakes && (
+                <Card className="card-kid mb-8 mt-8">
+                  <div className="p-6 bg-gradient-to-r from-orange-50 to-red-50 rounded-lg border-2 border-orange-200">
+                    <div className="flex items-start gap-4 mb-6">
+                      <CheckCircle className="w-8 h-8 text-orange-600 flex-shrink-0 mt-1" />
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between mb-4">
+                          <h4 className="font-bold text-xl text-gray-900">Recitation Analysis</h4>
+                          <span className="bg-blue-500 text-white px-4 py-2 rounded-full font-bold">
+                            {feedback.score}%
+                          </span>
+                        </div>
+
+                        <p className="text-gray-700 mb-4">{feedback.feedback}</p>
+                        <p className="text-gray-700 text-right mb-4">{feedback.urduFeedback}</p>
+
+                        <div className="bg-white rounded-lg p-4 mb-6">
+                          <h5 className="font-bold text-red-600 mb-3">Areas for Improvement:</h5>
+                          <ul className="space-y-2">
+                            {feedback.mistakes.map((mistake: string, idx: number) => (
+                              <li key={idx} className="flex gap-2 text-gray-700">
+                                <span className="text-red-500 font-bold">•</span>
+                                <span>{mistake}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <Button onClick={handleNextAyah} className="btn-primary w-full">
+                          {currentAyahIdx < ayahs.length - 1 ? "Next Ayah →" : "Complete Surah →"}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              )}
+            </>
           )}
 
           {/* Navigation Buttons */}
