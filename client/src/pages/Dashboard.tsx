@@ -7,8 +7,10 @@ import { LogOut, BookOpen, Trophy, Flame, Star, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function Dashboard() {
+  // All hooks must be called at the top level, before any conditional returns
   const { user, logout, loading } = useAuth();
   const [, navigate] = useLocation();
+  const [searchQuery, setSearchQuery] = useState("");
 
   const gamificationQuery = trpc.quran.getGamificationStats.useQuery();
   const surahsQuery = trpc.quran.getAllSurahs.useQuery();
@@ -37,13 +39,22 @@ export default function Dashboard() {
   const stats = gamificationQuery.data?.stats;
   const badges = gamificationQuery.data?.badges || [];
   const surahs = surahsQuery.data || [];
-  const [searchQuery, setSearchQuery] = useState("");
 
   const filteredSurahs = surahs.filter((surah) =>
     surah.englishName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     surah.arabicName.includes(searchQuery) ||
     surah.surahNumber.toString().includes(searchQuery)
   );
+
+  if (!surahs || surahs.length === 0) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-gray-600 text-lg font-bold">Loading Surahs...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
