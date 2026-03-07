@@ -1,0 +1,15 @@
+{
+  "query": "SELECT id, surahNumber, englishName FROM surahs WHERE surahNumber <= 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2rFhbUUZqShtHQY.e303207994b4 --database Vm3iXREfCAJ4x5MiLJVnMF --execute SELECT id, surahNumber, englishName FROM surahs WHERE surahNumber <= 10;",
+  "rows": [
+    {
+      "id": "1",
+      "surahNumber": "1",
+      "englishName": "The Opening"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tsurahNumber\tenglishName\n1\t1\tThe Opening\n",
+  "stderr": "",
+  "execution_time_ms": 355
+}

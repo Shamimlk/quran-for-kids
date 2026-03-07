@@ -1,0 +1,16 @@
+{
+  "query": "SELECT s.id, s.surahNumber, s.englishName, COUNT(a.id) as ayah_count FROM surahs s LEFT JOIN ayahs a ON a.surahId=s.id GROUP BY s.id, s.surahNumber, s.englishName ORDER BY s.surahNumber LIMIT 15;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2rFhbUUZqShtHQY.e303207994b4 --database Vm3iXREfCAJ4x5MiLJVnMF --execute SELECT s.id, s.surahNumber, s.englishName, COUNT(a.id) as ayah_count FROM surahs s LEFT JOIN ayahs a ON a.surahId=s.id GROUP BY s.id, s.surahNumber, s.englishName ORDER BY s.surahNumber LIMIT 15;",
+  "rows": [
+    {
+      "id": "1",
+      "surahNumber": "1",
+      "englishName": "The Opening",
+      "ayah_count": "2"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tsurahNumber\tenglishName\tayah_count\n1\t1\tThe Opening\t2\n",
+  "stderr": "",
+  "execution_time_ms": 357
+}

@@ -1,4 +1,4 @@
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, asc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, surahs, ayahs, wordMeanings, userProgress, userAnswers, userGamification, badges, userBadges, contactSubmissions } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -107,7 +107,7 @@ export async function getSurahById(surahId: number) {
 export async function getAyahsBySurah(surahId: number) {
   const db = await getDb();
   if (!db) return [];
-  return await db.select().from(ayahs).where(eq(ayahs.surahId, surahId));
+  return await db.select().from(ayahs).where(eq(ayahs.surahId, surahId)).orderBy(asc(ayahs.ayahNumber));
 }
 
 export async function getAyahById(ayahId: number) {

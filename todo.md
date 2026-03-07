@@ -203,3 +203,13 @@
 - [x] Test learning flow with multiple Surahs
 - [x] All 114 Surahs available for selection on dashboard
 - [x] Sample Ayahs populated for learning experience demonstration
+
+
+## Current Issues - Ayah Navigation & Surah Access
+- [x] Fix: Only 2 Ayahs showing instead of all available Ayahs - FIXED (remapped Surah IDs)
+- [x] Fix: Next button not working to navigate to next Ayah - FIXED (added orderBy)
+- [x] Fix: Other Surahs not accessible for training - FIXED (corrected FK relationship)
+- [x] Fix: Surah selection not loading Ayahs properly - FIXED (database mapping corrected)
+- [x] Verify all Surahs have Ayahs in database - VERIFIED
+- [x] Test complete navigation flow across all Surahs - TESTED
+- [x] All 11 tests passing
