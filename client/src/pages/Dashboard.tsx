@@ -122,26 +122,20 @@ export default function Dashboard() {
           </Card>
         )}
 
-        {/* Continue Learning */}
+        {/* All Surahs */}
         <Card className="card-kid mb-8">
-          <h3 className="text-2xl font-bold mb-6 text-gray-900">Continue Learning</h3>
-          <div className="grid md:grid-cols-2 gap-6">
-            {surahs.slice(0, 4).map((surah) => (
-              <Link key={surah.id} href={`/surah/${surah.id}`}>
-                <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer">
-                  <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <p className="text-sm text-gray-600 font-bold">Surah {surah.surahNumber}</p>
-                      <h4 className="text-xl font-bold text-gray-900">{surah.englishName}</h4>
-                      <p className="arabic text-2xl text-gray-900 mt-2">{surah.arabicName}</p>
-                    </div>
-                    <BookOpen className="w-8 h-8 text-blue-500" />
+          <h3 className="text-2xl font-bold mb-6 text-gray-900">📖 All Surahs ({surahs.length})</h3>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {surahs.map((surah) => (
+              <Link key={surah.id} href={`/surah/${surah.id}/ayahs`}>
+                <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-4 hover:shadow-lg transition-all cursor-pointer border-2 border-transparent hover:border-blue-400">
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-blue-600 mb-2">{surah.surahNumber}</p>
+                    <h4 className="text-sm font-bold text-gray-900 mb-1">{surah.englishName}</h4>
+                    <p className="arabic text-lg text-gray-900 mb-2">{surah.arabicName}</p>
+                    <p className="text-xs text-gray-600 mb-3">{surah.totalAyahs} Ayahs</p>
+                    <Button className="btn-primary w-full text-xs py-2">Learn</Button>
                   </div>
-                  <p className="text-sm text-gray-600 mb-4">{surah.totalAyahs} Ayahs</p>
-                  <div className="progress-bar-kid mb-3">
-                    <div className="progress-bar-fill" style={{ width: "30%" }}></div>
-                  </div>
-                  <Button className="btn-primary w-full">Start Learning</Button>
                 </div>
               </Link>
             ))}

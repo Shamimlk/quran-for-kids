@@ -1,0 +1,8 @@
+{
+  "query": "DELETE FROM user_progress; DELETE FROM user_badges; DELETE FROM user_points;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2rFhbUUZqShtHQY.e303207994b4 --database Vm3iXREfCAJ4x5MiLJVnMF --execute DELETE FROM user_progress; DELETE FROM user_badges; DELETE FROM user_points;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1146 (42S02) at line 1: Table 'vm3ixrefcaj4x5miljvnmf.user_progress' doesn't exist"
+  ]
+}
