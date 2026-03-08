@@ -225,3 +225,13 @@
 - [x] Add score and accuracy percentage display
 - [x] Test voice recording flow end-to-end
 - [x] All 11 tests passing
+
+
+## Deployment to Railway (Current)
+- [ ] Export code to GitHub repository
+- [ ] Create Railway account
+- [ ] Connect Railway to GitHub repo
+- [ ] Configure environment variables
+- [ ] Deploy to Railway
+- [ ] Verify live deployment
+- [ ] Provide live URL to user
